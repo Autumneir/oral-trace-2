@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase, BUCKET } from '../lib/supabase.js'
 import { Hero, Spot, Avatar, Icon } from './Art.jsx'
 
-export default function Patients({ name, onAdd, onScreen, onHistory, onLogout }) {
+export default function Patients({ onAdd, onScreen, onHistory, onLogout }) {
   const [list, setList] = useState(null)
   const [query, setQuery] = useState('')
   const [msg, setMsg] = useState('')
@@ -43,7 +43,7 @@ export default function Patients({ name, onAdd, onScreen, onHistory, onLogout })
       <header className="hero">
         <Hero />
         <button className="round top-right" aria-label="Keluar" onClick={onLogout}><Icon name="out" /></button>
-        <div className="hero-text"><h1>Halo, {name}</h1><p>Siap memeriksa hari ini?</p></div>
+        <div className="hero-text"><h1>Skrining Mulut</h1><p>Siap memeriksa hari ini?</p></div>
       </header>
       <label className="search"><Icon name="search" /><input type="search" aria-label="Cari kode pasien" placeholder="Cari kode pasien" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
 

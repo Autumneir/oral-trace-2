@@ -47,7 +47,7 @@ export default function App() {
 
   return (
     <main className={tabbed ? 'has-tabbar' : undefined}>
-      {page.name === 'patients' && <Patients name={session.user.email.split('@')[0]} onAdd={() => go('add')} onScreen={(p) => go('screening', p)} onHistory={(p) => go('history', p)} onLogout={() => supabase.auth.signOut()} />}
+      {page.name === 'patients' && <Patients onAdd={() => go('add')} onScreen={(p) => go('screening', p)} onHistory={(p) => go('history', p)} onLogout={() => supabase.auth.signOut()} />}
       {page.name === 'add' && <AddPatient onBack={() => go('patients')} />}
       {page.name === 'screening' && <Screening patient={page.patient} userId={session.user.id} onDone={() => go('history', page.patient)} onCancel={() => go('patients')} />}
       {page.name === 'history' && <History patient={page.patient} onBack={() => go('patients')} />}

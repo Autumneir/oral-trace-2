@@ -5,6 +5,8 @@ import Patients from './components/Patients.jsx'
 import Screening from './components/Screening.jsx'
 import History from './components/History.jsx'
 import Quiz from './components/Quiz.jsx'
+import AddPatient from './components/AddPatient.jsx'
+import { Hero, Icon } from './components/Art.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -25,26 +27,37 @@ export default function App() {
   if (!supabase) return <main><section>Isi file <b>.env</b> dengan URL dan publishable key Supabase (lihat README).</section></main>
   if (session === undefined) return <main><p>Memuat…</p></main>
 
+  if (!session) {
+    return (
+      <main>
+        <header className="hero tall">
+          <Hero />
+          <div className="hero-text"><h1>ORAL TRACE</h1><p>Jejak kesehatan mulut</p></div>
+        </header>
+        <Login />
+        <p className="mute center">Alat bantu skrining, bukan alat diagnosis.</p>
+      </main>
+    )
+  }
+
+  const tabbed = page.name === 'patients' || page.name === 'quiz'
+  const tab = (name, icon, label) => (
+    <button className="tab" aria-current={page.name === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={icon} />{label}</button>
+  )
+
   return (
-    <main>
-      <header>
-        <h1>ORAL <span>TRACE</span></h1>
-        <p className="mute">Alat bantu skrining, bukan alat diagnosis.</p>
-      </header>
-      {!session ? <Login /> : (
-        <>
-          {page.name !== 'screening' && (
-            <nav>
-              <button aria-current={page.name === 'patients' ? 'page' : undefined} onClick={() => go('patients')}>Pasien</button>
-              <button aria-current={page.name === 'quiz' ? 'page' : undefined} onClick={() => go('quiz')}>Edukasi</button>
-              <button onClick={() => supabase.auth.signOut()}>Keluar</button>
-            </nav>
-          )}
-          {page.name === 'patients' && <Patients onScreen={(p) => go('screening', p)} onHistory={(p) => go('history', p)} />}
-          {page.name === 'screening' && <Screening patient={page.patient} userId={session.user.id} onDone={() => go('history', page.patient)} onCancel={() => go('patients')} />}
-          {page.name === 'history' && <History patient={page.patient} onBack={() => go('patients')} />}
-          {page.name === 'quiz' && <Quiz />}
-        </>
+    <main className={tabbed ? 'has-tabbar' : undefined}>
+      {page.name === 'patients' && <Patients name={session.user.email.split('@')[0]} onAdd={() => go('add')} onScreen={(p) => go('screening', p)} onHistory={(p) => go('history', p)} onLogout={() => supabase.auth.signOut()} />}
+      {page.name === 'add' && <AddPatient onBack={() => go('patients')} />}
+      {page.name === 'screening' && <Screening patient={page.patient} userId={session.user.id} onDone={() => go('history', page.patient)} onCancel={() => go('patients')} />}
+      {page.name === 'history' && <History patient={page.patient} onBack={() => go('patients')} />}
+      {page.name === 'quiz' && <Quiz />}
+      {tabbed && (
+        <nav className="tabbar" aria-label="Menu utama">
+          {tab('patients', 'home', 'Beranda')}
+          <button className="fab" aria-label="Pasien baru" onClick={() => go('add')}><Icon name="plus" /></button>
+          {tab('quiz', 'book', 'Edukasi')}
+        </nav>
       )}
     </main>
   )

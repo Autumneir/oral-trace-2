@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { supabase, BUCKET } from '../lib/supabase.js'
+import { Hero, Spot, Avatar, Icon } from './Art.jsx'
 
-const EMPTY = { code: '', age: '', sex: 'P', consent: false }
-
-export default function Patients({ onScreen, onHistory }) {
+export default function Patients({ name, onAdd, onScreen, onHistory, onLogout }) {
   const [list, setList] = useState(null)
-  const [form, setForm] = useState(EMPTY)
+  const [query, setQuery] = useState('')
   const [msg, setMsg] = useState('')
   const [armed, setArmed] = useState(null)
 
@@ -15,16 +14,6 @@ export default function Patients({ onScreen, onHistory }) {
     else setList(data)
   }
   useEffect(() => { load() }, [])
-
-  async function add(e) {
-    e.preventDefault()
-    setMsg('')
-    const { error } = await supabase.from('patients').insert({
-      code: form.code.trim(), age: Number(form.age), sex: form.sex, consent_at: new Date().toISOString(),
-    })
-    if (error) setMsg('Gagal menyimpan: ' + error.message)
-    else { setForm(EMPTY); load() }
-  }
 
   // Foto dihapus dulu, baru data pasien, agar tidak ada foto yang tertinggal.
   async function remove(p) {
@@ -47,36 +36,42 @@ export default function Patients({ onScreen, onHistory }) {
     load()
   }
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+  const shown = list?.filter((p) => p.code.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
     <>
-      <section>
-        <h2>Pasien baru</h2>
-        <form onSubmit={add} className="stack">
-          <label>Kode pasien (jangan nama lengkap)<input required pattern=".*\S.*" value={form.code} onChange={set('code')} placeholder="OT-001" /></label>
-          <label>Usia<input type="number" required min="1" max="120" value={form.age} onChange={set('age')} /></label>
-          <label>Jenis kelamin<select value={form.sex} onChange={set('sex')}><option value="P">Perempuan</option><option value="L">Laki-laki</option></select></label>
-          <label className="chk"><input type="checkbox" required checked={form.consent} onChange={set('consent')} /><span>Pasien (atau walinya) sudah menyetujui pemeriksaan, pengambilan foto mulut, dan penyimpanan data.</span></label>
-          <button className="go">Simpan pasien</button>
-        </form>
-        {msg && <p role="status" className="alert">{msg}</p>}
-      </section>
-      <section>
-        <h2>Daftar pasien</h2>
-        {list === null && <p>Memuat…</p>}
-        {list?.length === 0 && <p className="mute">Belum ada pasien. Tambahkan lewat formulir di atas.</p>}
-        {list?.map((p) => (
-          <div className="q" key={p.id}>
-            <span><b>{p.code}</b> · {p.age} th · {p.sex === 'P' ? 'Perempuan' : 'Laki-laki'}</span>
-            <div className="yn">
-              <button className="go" onClick={() => onScreen(p)}>Skrining</button>
-              <button onClick={() => onHistory(p)}>Riwayat</button>
-              <button onClick={() => remove(p)}>{armed === p.id ? 'Tekan lagi: hapus semua' : 'Hapus'}</button>
-            </div>
+      <header className="hero">
+        <Hero />
+        <button className="round top-right" aria-label="Keluar" onClick={onLogout}><Icon name="out" /></button>
+        <div className="hero-text"><h1>Halo, {name}</h1><p>Siap memeriksa hari ini?</p></div>
+      </header>
+      <label className="search"><Icon name="search" /><input type="search" aria-label="Cari kode pasien" placeholder="Cari kode pasien" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+
+      <div className="banner">
+        <div>
+          <h2>Skrining mulut kering</h2>
+          <p>Gejala, saliva, foto, dan skor dalam satu alur.</p>
+          <button className="go" onClick={onAdd}>Pasien baru</button>
+        </div>
+        <Spot kind="periksa" />
+      </div>
+
+      <h2 className="title">Pasien Anda {list && <span className="pill">{list.length}</span>}</h2>
+      {msg && <p role="status" className="alert">{msg}</p>}
+      {list === null && !msg && <p className="mute">Memuat…</p>}
+      {list?.length === 0 && <div className="empty"><Spot kind="gejala" /><p>Belum ada pasien. Ketuk <b>Pasien baru</b> untuk mulai.</p></div>}
+      {list?.length > 0 && shown.length === 0 && <p className="mute">Tidak ada kode yang cocok.</p>}
+      {shown?.map((p) => (
+        <article className="card patient" key={p.id}>
+          <Avatar sex={p.sex} />
+          <div className="who"><b>{p.code}</b><span>{p.age} tahun · {p.sex === 'P' ? 'Perempuan' : 'Laki-laki'}</span></div>
+          <div className="yn">
+            <button className="go" onClick={() => onScreen(p)}>Skrining</button>
+            <button onClick={() => onHistory(p)}>Riwayat</button>
+            <button className="quiet" onClick={() => remove(p)}>{armed === p.id ? 'Tekan lagi: hapus semua' : 'Hapus'}</button>
           </div>
-        ))}
-      </section>
+        </article>
+      ))}
     </>
   )
 }

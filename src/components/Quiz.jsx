@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { QUIZ } from '../lib/scoring.js'
+import { Spot } from './Art.jsx'
 
 export default function Quiz() {
   const [ans, setAns] = useState({})
   return (
     <section>
-      <h2>Mitos atau fakta?</h2>
+      <Spot kind="gejala" />
+      <h2 className="center">Mitos atau fakta?</h2>
       {QUIZ.map(([t, a, why], i) => (
         <div key={t}>
           <div className="q"><span>{t}</span><div className="yn">

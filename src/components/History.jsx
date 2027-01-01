@@ -3,6 +3,7 @@ import { supabase, BUCKET } from '../lib/supabase.js'
 import { assess } from '../lib/scoring.js'
 import { REGIONS } from './CameraScan.jsx'
 import Result from './Result.jsx'
+import { Spot, Icon } from './Art.jsx'
 
 function Photos({ photos }) {
   const [urls, setUrls] = useState(null)
@@ -31,21 +32,20 @@ export default function History({ patient, onBack }) {
   }, [patient.id])
 
   return (
-    <section>
-      <h2>Riwayat {patient.code}</h2>
-      <button onClick={onBack}>Kembali</button>
+    <>
+      <div className="appbar"><button className="round" aria-label="Kembali" onClick={onBack}><Icon name="back" /></button><h1>Riwayat {patient.code}</h1></div>
       {msg && <p className="alert">{msg}</p>}
-      {rows?.length === 0 && <p className="mute">Belum ada skrining.</p>}
+      {rows?.length === 0 && <div className="empty"><Spot kind="hasil" /><p>Belum ada skrining.</p></div>}
       {rows?.map((s) => {
         const r = assess({ a: s.answers, cods: s.cods, lab: s.lab, vol: s.saliva_ml === null ? '' : String(s.saliva_ml), min: s.minutes })
         return (
-          <details key={s.id}>
+          <details className={'card ' + r.level} key={s.id}>
             <summary>{new Date(s.created_at).toLocaleString('id-ID')} · {s.title}</summary>
             <Result r={r} />
             <Photos photos={s.photos || {}} />
           </details>
         )
       })}
-    </section>
+    </>
   )
 }

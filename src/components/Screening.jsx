@@ -3,7 +3,9 @@ import { supabase, BUCKET } from '../lib/supabase.js'
 import { SYM, RED, OTHER, EXC, CODS, LAB, assess, codsText, flow } from '../lib/scoring.js'
 import CameraScan, { REGIONS } from './CameraScan.jsx'
 import Result from './Result.jsx'
+import { Spot, Avatar } from './Art.jsx'
 
+const ART = ['gejala', 'saliva', 'foto', 'periksa', 'lab', 'hasil']
 const STEPS = ['Gejala', 'Saliva', 'Foto mulut', 'Periksa', 'Lab', 'Hasil']
 
 function Timer({ minutes }) {
@@ -36,6 +38,9 @@ export default function Screening({ patient, userId, onDone, onCancel }) {
   const [msg, setMsg] = useState('')
   const [leaving, setLeaving] = useState(false)
   const r = assess(S)
+  useEffect(() => {
+    document.querySelector('.steps [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [step])
 
   useEffect(() => {
     const warn = (e) => e.preventDefault()
@@ -81,8 +86,10 @@ export default function Screening({ patient, userId, onDone, onCancel }) {
 
   return (
     <>
-      <p><b>Pasien {patient.code}</b></p>
-      <nav>{STEPS.map((l, i) => <button key={l} aria-current={step === i ? 'step' : undefined} onClick={() => go(i)}>{i + 1}. {l}</button>)}</nav>
+      <div className="appbar"><Avatar sex={patient.sex} /><h1>Pasien {patient.code}</h1></div>
+      <div className="progress" role="progressbar" aria-label="Kemajuan skrining" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step + 1}><i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+      <nav className="steps">{STEPS.map((l, i) => <button key={l} aria-current={step === i ? 'step' : undefined} onClick={() => go(i)}>{i + 1}. {l}</button>)}</nav>
+      <Spot kind={ART[step]} />
       <section>
         {step === 0 && (
           <>
@@ -153,7 +160,7 @@ export default function Screening({ patient, userId, onDone, onCancel }) {
             {msg && <p role="alert" className="alert">{msg}</p>}
           </>
         )}
-        <div className="row">
+        <div className="row actions">
           {step > 0 && <button onClick={() => go(step - 1)}>Kembali</button>}
           {step < 5 && <button className="go" onClick={() => go(step + 1)}>Lanjut</button>}
           <button onClick={() => leaving ? onCancel() : setLeaving(true)}>{leaving ? 'Tekan lagi: buang isian' : 'Batalkan'}</button>
